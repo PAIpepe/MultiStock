@@ -4,10 +4,8 @@ import { parseId, valideazaStoc } from "../validation.js";
 
 const router = Router();
 
-// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
 const DEMO_USER_ID = 1;
 
-// JOIN cu categorii, ca răspunsul să conțină și numele categoriei
 const SELECT_STOC = `
   SELECT s.id, s.titlu, s.locatia, s.cantitate, s.in_stoc,
          s.categorie_id, c.nume AS categorie_nume, s.created_at
@@ -15,7 +13,6 @@ const SELECT_STOC = `
   LEFT JOIN categorii c ON c.id = s.categorie_id
 `;
 
-// MariaDB întoarce BOOLEAN ca 0 sau 1
 function mapStoc(row) {
   return { ...row, in_stoc: Boolean(row.in_stoc) };
 }
@@ -28,7 +25,6 @@ async function getStoc(id, userId) {
   return rows.length ? mapStoc(rows[0]) : null;
 }
 
-// Validează :id și încarcă elementul, sau răspunde cu 400 / 404
 async function loadStoc(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
@@ -43,7 +39,6 @@ async function loadStoc(req, res) {
   return stoc;
 }
 
-// GET /stocuri
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_STOC} WHERE s.user_id = ? ORDER BY s.in_stoc DESC, s.created_at DESC, s.id DESC`,
@@ -52,13 +47,11 @@ router.get("/", async (req, res) => {
   res.json(rows.map(mapStoc));
 });
 
-// GET /stocuri/:id
 router.get("/:id", async (req, res) => {
   const stoc = await loadStoc(req, res);
   if (stoc) res.json(stoc);
 });
 
-// POST /stocuri
 router.post("/", async (req, res) => {
   const { erori, date } = valideazaStoc(req.body ?? {});
   if (erori.length > 0) {
@@ -81,7 +74,6 @@ router.post("/", async (req, res) => {
   res.status(201).json(await getStoc(result.insertId, DEMO_USER_ID));
 });
 
-// PATCH /stocuri/:id (modificare parțială)
 router.patch("/:id", async (req, res) => {
   const stoc = await loadStoc(req, res);
   if (!stoc) return;
@@ -91,7 +83,7 @@ router.patch("/:id", async (req, res) => {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  const coloane = Object.keys(date); // doar câmpurile acceptate de valideazaStoc
+  const coloane = Object.keys(date); 
   if (coloane.length === 0) {
     return res.status(400).json({ error: "Nimic de actualizat" });
   }
@@ -105,7 +97,6 @@ router.patch("/:id", async (req, res) => {
   res.json(await getStoc(stoc.id, DEMO_USER_ID));
 });
 
-// DELETE /stocuri/:id
 router.delete("/:id", async (req, res) => {
   const stoc = await loadStoc(req, res);
   if (!stoc) return;
