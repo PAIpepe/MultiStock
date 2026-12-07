@@ -1,13 +1,13 @@
 import { useState, useId } from "react";
-import { DEPOZITE, CATEGORII } from "../depozite.js";
+import { DEPOZITE } from "../depozite.js";
 import styles from "./ProdusForm.module.css";
 
 const TITLU_MAX = 100;
 
-export default function ProdusForm({ onAdd }) {
+export default function ProdusForm({ onAdd, categorii = [] }) {
   const [titlu, setTitlu] = useState("");
   const [locatia, setLocatia] = useState("bucuresti");
-  const [categorie, setCategorie] = useState("Electronice");
+  const [categorieId, setCategorieId] = useState("");
   const [cantitate, setCantitate] = useState("1");
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
@@ -40,11 +40,12 @@ export default function ProdusForm({ onAdd }) {
       await onAdd({
         titlu: titlu.trim(),
         locatia,
-        categorie,
+        categorie_id: categorieId === "" ? null : Number(categorieId),
         cantitate: parseInt(cantitate, 10),
         in_stoc: true,
       });
       setTitlu("");
+      setCategorieId("");
       setCantitate("1");
     } catch (err) {
       setEroare(err.message);
@@ -90,13 +91,14 @@ export default function ProdusForm({ onAdd }) {
           Categorie
           <select
             id={selectCategorieId}
-            value={categorie}
-            onChange={(e) => setCategorie(e.target.value)}
+            value={categorieId}
+            onChange={(e) => setCategorieId(e.target.value)}
             data-testid="form-categorie"
           >
-            {CATEGORII.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
+            <option value="">Fără categorie</option>
+            {categorii.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.nume}
               </option>
             ))}
           </select>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import hartaSvg from "../assets/harta.svg";
+import hartaLight from "../../../images/harta.svg";
+import hartaDark from "../../../images/harta-dark.svg";
 import { deleteStoc, fetchStocuri, updateStoc } from "../api.js";
 import { DEPOZITE } from "../depozite.js";
 import styles from "./HartaPage.module.css";
@@ -68,10 +69,15 @@ export default function HartaPage() {
 
       <div className={styles.mapWrapper}>
         <img
-          src={hartaSvg}
-          alt="Harta României cu județe și depozite"
-          className={styles.romaniaSvg}
+          src={hartaLight}
+          alt="Harta României"
+          className={`${styles.romaniaSvg} ${styles.mapLight}`}
         />
+        <img
+          src={hartaDark}
+          alt="Harta României"
+          className={`${styles.romaniaSvg} ${styles.mapDark}`}
+/>
 
         {DEPOZITE.map((dep) => {
           const stats = getStatisticiDepozit(dep.id);
@@ -146,7 +152,9 @@ export default function HartaPage() {
                                 {item.titlu}
                               </Link>
                               <div className={styles.itemRowMeta}>
-                                <span className={styles.metaCategory}>{item.categorie}</span>
+                                {item.categorie_nume && (
+                                  <span className={styles.metaCategory}>{item.categorie_nume}</span>
+                                )}
                                 <span className={styles.metaQty}>{item.cantitate} buc.</span>
                               </div>
                             </div>

@@ -20,6 +20,10 @@ export function fetchStoc(id) {
   return request(`/stocuri/${id}`);
 }
 
+export function fetchCategorii() {
+  return request("/categorii");
+}
+
 export function createStoc(stoc) {
   return request("/stocuri", { method: "POST", body: JSON.stringify(stoc) });
 }

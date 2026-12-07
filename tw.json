@@ -2,9 +2,9 @@
   "resource": "stocuri",
   "title": "titlu",
   "done": "in_stoc",
-  "sample": { 
-    "locatia": "cluj", 
-    "categorie": "Electronice", 
-    "cantitate": 10 
+  "sample": {
+    "locatia": "cluj",
+    "categorie_id": 1,
+    "cantitate": 10
   }
 }

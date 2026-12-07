@@ -50,5 +50,3 @@ export const DEPOZITE = [
     badgeClass: "badge-iasi",
   },
 ];
-
-export const CATEGORII = ["Electronice", "Birotică", "Echipamente"];

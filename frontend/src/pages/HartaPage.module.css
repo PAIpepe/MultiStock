@@ -40,6 +40,18 @@
   pointer-events: none;
 }
 
+.mapDark {
+  display: none;
+}
+
+:global([data-theme="dark"]) .mapLight {
+  display: none;
+}
+
+:global([data-theme="dark"]) .mapDark {
+  display: block;
+}
+
 .pinAnchor {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -103,6 +115,19 @@
   70%, 100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
 }
 
+@keyframes curgerePopover {
+  from {
+    opacity: 0;
+    translate: 0 var(--start-y);
+    scale: 1 0.92;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1 1;
+  }
+}
+
 .pinDot {
   width: 9px;
   height: 9px;
@@ -142,14 +167,20 @@
   flex-direction: column;
   z-index: 60;
   overflow: hidden;
+  --start-y: -10px;
+  animation: curgerePopover 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .popoverUp {
   bottom: calc(100% + 14px);
+  transform-origin: bottom center;
+  --start-y: 10px;
 }
 
 .popoverDown {
   top: calc(100% + 14px);
+  transform-origin: top center;
+  --start-y: -10px;
 }
 
 .menuHeader {

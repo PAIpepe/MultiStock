@@ -230,3 +230,41 @@ cd frontend && npm install && npm run dev
 | S9-R5 | Fără erori CORS în consola browserului | [app.js](https://github.com/PAIpepe/MultiStock/blob/68663c8e5ad241799159b76f303252d822dbef7f/backend/src/app.js) | Deschide DevTools → Console pe `http://localhost:5173`. |
 | S9-R6 | Secțiunea Etapa 9 în README și jurnalul AI completat | [README.md](https://github.com/PAIpepe/MultiStock/blob/68663c8e5ad241799159b76f303252d822dbef7f/README.md), [ai-log/etapa-09.md](https://github.com/PAIpepe/MultiStock/blob/68663c8e5ad241799159b76f303252d822dbef7f/ai-log/etapa-09.md) | Citește fișierele. |
 | S9-R7 | Commit-ul Etapei 9 este publicat pe GitHub | [Vezi commit](https://github.com/PAIpepe/MultiStock/commit/68663c8e5ad241799159b76f303252d822dbef7f) | Verifică istoricul de commit-uri. |
+
+## Etapa 10: Bază de date relațională (MariaDB și Docker)
+
+Stocarea în memorie din backend a fost înlocuită cu o bază de date relațională **MariaDB** rulată în Docker (`docker-compose.yml`), cu volum persistent (`db_data`) și schemă inițializată automat din `database/schema.sql`:
+- **3 tabele relaționale** (`users`, `categorii`, `stocuri`) cu chei străine (`user_id` cu `ON DELETE CASCADE`, `categorie_id` cu `ON DELETE SET NULL`), constrângeri `ENUM` pentru depozite și date inițiale (utilizatorul demo `id = 1`, 3 categorii și 7 produse);
+- **conexiune prin pool** (`mysql2/promise` în `backend/src/db.js`) configurată prin variabile de mediu (`dotenv` + `.env.example`, cu `.env` exclus în `.gitignore`);
+- **interogări parametrizate (`?`)** împotriva SQL injection, `LEFT JOIN categorii` pe rutele `/stocuri` pentru a returna `categorie_nume`, ruta nouă `GET /categorii` și tratarea erorii `ER_NO_REFERENCED_ROW_2` cu răspuns `400` în `backend/src/app.js`;
+- **adaptarea frontendului React** (`api.js`, `ProdusForm.jsx`, `ProdusCard.jsx`, `StocuriPage.jsx`, `ProdusDetaliuPage.jsx`, `HartaPage.jsx`) pentru încărcarea dinamică a categoriilor și afișarea `categorie_nume` (inclusiv opțiunea `Fără categorie`).
+
+Datele persistă acum între repornirile serverului și ale containerului Docker.
+
+### Cum se rulează aplicația
+```bash
+# 1. Copiază fișierele de configurare (o singură dată)
+cp .env.example .env
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+
+# 2. Pornește baza de date MariaDB în Docker
+docker compose up -d
+
+# Terminal 1 — Backend (port 3001)
+cd backend && npm install && npm run dev
+
+# Terminal 2 — Frontend (port 5173)
+cd frontend && npm install && npm run dev
+```
+
+### Etapa 10: Tabel de verificare
+| ID | Cerință | Unde (permalink) | Cum se verifică |
+|---|---|---|---|
+| S10-R1 | Containerul MariaDB pornește cu `docker compose up -d`, trece healthcheck-ul și inițializează schema | [docker-compose.yml](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/docker-compose.yml), [schema.sql](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/database/schema.sql) | Rulează `docker compose ps` (`healthy`) și verifică tabelele `users`, `categorii`, `stocuri`. |
+| S10-R2 | Credențialele sunt izolate în `.env` (ignorat de Git), iar pe GitHub există doar `.env.example` | [.gitignore](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/.gitignore), [.env.example](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/.env.example), [backend/.env.example](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/backend/.env.example) | Verifică `git status` și că niciun fișier `.env` nu este urmărit în repo. |
+| S10-R3 | Backend-ul se conectează la MariaDB prin pool și expune `/stocuri` (`LEFT JOIN`) și `/categorii` | [db.js](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/backend/src/db.js), [routes/stocuri.js](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/backend/src/routes/stocuri.js), [routes/categorii.js](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/backend/src/routes/categorii.js) | Pornește serverul (`Conectat la MariaDB`) și apelează `GET /stocuri` și `GET /categorii`. |
+| S10-R4 | Interogările sunt parametrizate (`?`), iar un `categorie_id` inexistent întoarce `400` | [routes/stocuri.js](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/backend/src/routes/stocuri.js), [app.js](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/backend/src/app.js), [validation.js](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/backend/src/validation.js) | Trimite `POST /stocuri` cu `categorie_id: 99` (`400`) și cu payload SQL injection (`201`, salvat ca text). |
+| S10-R5 | Interfața React folosește categoriile din API și persistă operațiile CRUD după refresh / restart | [api.js](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/frontend/src/api.js), [ProdusForm.jsx](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/frontend/src/components/ProdusForm.jsx), [StocuriPage.jsx](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/frontend/src/pages/StocuriPage.jsx), [HartaPage.jsx](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/frontend/src/pages/HartaPage.jsx) | Adaugă/modifică/șterge produse în browser, repornește backend-ul și dă `F5`. |
+| S10-R6 | Secțiunea Etapa 10 în README și jurnalul AI completat | [README.md](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/README.md), [ai-log/etapa-10.md](https://github.com/PAIpepe/MultiStock/blob/<COMMIT_HASH>/ai-log/etapa-10.md) | Citește fișierele. |
+| S10-R7 | Commit-ul Etapei 10 este publicat pe GitHub | [Vezi commit](https://github.com/PAIpepe/MultiStock/commit/<COMMIT_HASH>) | Verifică istoricul de commit-uri. |

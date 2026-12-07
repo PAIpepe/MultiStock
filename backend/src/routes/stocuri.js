@@ -1,156 +1,119 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaStoc } from "../validation.js";
 
 const router = Router();
 
-// Etapa 9: datele stau în memorie și se pierd la repornire (Etapa 10 le mută în MariaDB)
-let stocuri = [
-{
-      "id": 1,
-      "titlu": "Monitor 27 inch",
-      "locatia": "bucuresti",
-      "categorie": "Electronice",
-      "cantitate": 15,
-      "in_stoc": true
-    },
-    {
-      "id": 2,
-      "titlu": "Tastatură Mecanică",
-      "locatia": "cluj",
-      "categorie": "Electronice",
-      "cantitate": 0,
-      "in_stoc": false
-    },
-    {
-      "id": 3,
-      "titlu": "Mouse Wireless",
-      "locatia": "timisoara",
-      "categorie": "Electronice",
-      "cantitate": 42,
-      "in_stoc": true
-    },
-    {
-      "id": 4,
-      "titlu": "Cablu HDMI 2m",
-      "locatia": "pitesti",
-      "categorie": "Echipamente",
-      "cantitate": 100,
-      "in_stoc": true
-    },
-    {
-      "id": 5,
-      "titlu": "Căști Bluetooth",
-      "locatia": "iasi",
-      "categorie": "Electronice",
-      "cantitate": 5,
-      "in_stoc": true
-    },
-    {
-      "id": 6,
-      "titlu": "SSD 1TB",
-      "locatia": "bucuresti",
-      "categorie": "Echipamente",
-      "cantitate": 20,
-      "in_stoc": true
-    },
-    {
-      "id": 7,
-      "titlu": "Placă de bază",
-      "locatia": "cluj",
-      "categorie": "Echipamente",
-      "cantitate": 10,
-      "in_stoc": true
-    },
-    {
-      "id": 8,
-      "titlu": "Procesor Intel i7",
-      "locatia": "timisoara",
-      "categorie": "Echipamente",
-      "cantitate": 0,
-      "in_stoc": false
-    },
-    {
-      "id": 9,
-      "titlu": "Memorie RAM 16GB",
-      "locatia": "pitesti",
-      "categorie": "Echipamente",
-      "cantitate": 30,
-      "in_stoc": true
-    },
-    {
-      "id": 10,
-      "titlu": "Placă video NVIDIA RTX 3080",
-      "locatia": "iasi",
-      "categorie": "Echipamente",
-      "cantitate": 2,
-      "in_stoc": true
-    },
-    {
-      "titlu": "Monitor 21 inch",
-      "locatia": "bucuresti",
-      "categorie": "Electronice",
-      "cantitate": 1,
-      "in_stoc": true,
-      "id": 11
-    },
-];
-let nextId = 6;
+// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-function gasesteIndex(req, res) {
+// JOIN cu categorii, ca răspunsul să conțină și numele categoriei
+const SELECT_STOC = `
+  SELECT s.id, s.titlu, s.locatia, s.cantitate, s.in_stoc,
+         s.categorie_id, c.nume AS categorie_nume, s.created_at
+  FROM stocuri s
+  LEFT JOIN categorii c ON c.id = s.categorie_id
+`;
+
+// MariaDB întoarce BOOLEAN ca 0 sau 1
+function mapStoc(row) {
+  return { ...row, in_stoc: Boolean(row.in_stoc) };
+}
+
+async function getStoc(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_STOC} WHERE s.id = ? AND s.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapStoc(rows[0]) : null;
+}
+
+// Validează :id și încarcă elementul, sau răspunde cu 400 / 404
+async function loadStoc(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = stocuri.findIndex((s) => s.id === id);
-  if (index === -1) {
+  const stoc = await getStoc(id, DEMO_USER_ID);
+  if (!stoc) {
     res.status(404).json({ error: "Produsul nu există" });
+    return null;
   }
-  return index;
+  return stoc;
 }
 
 // GET /stocuri
-router.get("/", (req, res) => {
-  res.json(stocuri);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_STOC} WHERE s.user_id = ? ORDER BY s.in_stoc DESC, s.created_at DESC, s.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapStoc));
 });
 
 // GET /stocuri/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(stocuri[index]);
+router.get("/:id", async (req, res) => {
+  const stoc = await loadStoc(req, res);
+  if (stoc) res.json(stoc);
 });
 
 // POST /stocuri
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaStoc(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const stoc = { id: nextId++, ...date };
-  stocuri.push(stoc);
-  res.status(201).json(stoc);
+
+  const [result] = await pool.query(
+    `INSERT INTO stocuri (user_id, categorie_id, titlu, locatia, cantitate, in_stoc)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [
+      DEMO_USER_ID,
+      date.categorie_id,
+      date.titlu,
+      date.locatia,
+      date.cantitate,
+      date.in_stoc,
+    ]
+  );
+
+  res.status(201).json(await getStoc(result.insertId, DEMO_USER_ID));
 });
 
-// PATCH /stocuri/:id
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+// PATCH /stocuri/:id (modificare parțială)
+router.patch("/:id", async (req, res) => {
+  const stoc = await loadStoc(req, res);
+  if (!stoc) return;
 
   const { erori, date } = valideazaStoc(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  stocuri[index] = { ...stocuri[index], ...date };
-  res.json(stocuri[index]);
+  const coloane = Object.keys(date); // doar câmpurile acceptate de valideazaStoc
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE stocuri SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), stoc.id, DEMO_USER_ID]
+  );
+
+  res.json(await getStoc(stoc.id, DEMO_USER_ID));
 });
 
 // DELETE /stocuri/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  stocuri.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const stoc = await loadStoc(req, res);
+  if (!stoc) return;
+
+  await pool.query("DELETE FROM stocuri WHERE id = ? AND user_id = ?", [
+    stoc.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

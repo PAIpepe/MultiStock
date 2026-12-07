@@ -1,16 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProdusList from "../components/ProdusList.jsx";
 import ProdusForm from "../components/ProdusForm.jsx";
-import { createStoc, deleteStoc, fetchStocuri, updateStoc } from "../api.js";
+import {
+  createStoc,
+  deleteStoc,
+  fetchCategorii,
+  fetchStocuri,
+  updateStoc,
+} from "../api.js";
 import { DEPOZITE } from "../depozite.js";
 import styles from "./StocuriPage.module.css";
 
 export default function StocuriPage() {
   const [stocuri, setStocuri] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  const dropdownRef = useRef(null);
 
   const filtruLocatie = searchParams.get("depozit");
 
@@ -19,8 +28,14 @@ export default function StocuriPage() {
 
     async function load() {
       try {
-        const data = await fetchStocuri();
-        if (!ignore) setStocuri(data);
+        const [stocuriData, categoriiData] = await Promise.all([
+          fetchStocuri(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setStocuri(stocuriData);
+          setCategorii(categoriiData);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -34,9 +49,28 @@ export default function StocuriPage() {
     };
   }, []);
 
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setDropdownOpen(false);
+      }
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === "Escape") setDropdownOpen(false);
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   async function handleAdd(produs) {
     const creat = await createStoc(produs);
-    setStocuri((prev) => [...prev, creat]);
+    setStocuri((prev) => [creat, ...prev]);
   }
 
   async function handleToggle(id) {
@@ -58,9 +92,20 @@ export default function StocuriPage() {
     }
   }
 
+  function handleSelectDepozit(depozitId) {
+    if (depozitId) {
+      setSearchParams({ depozit: depozitId });
+    } else {
+      setSearchParams({});
+    }
+    setDropdownOpen(false);
+  }
+
   const totalProduse = stocuri.length;
   const inStocProduse = stocuri.filter((p) => p.in_stoc).length;
   const epuizateProduse = totalProduse - inStocProduse;
+
+  const depozitActiv = DEPOZITE.find((d) => d.id === filtruLocatie);
 
   const produseFiltrate = filtruLocatie
     ? stocuri.filter((p) => p.locatia === filtruLocatie)
@@ -93,7 +138,7 @@ export default function StocuriPage() {
           <p className="panel-desc">
             Completează detaliile pentru a distribui un produs într-unul din depozitele județene.
           </p>
-          <ProdusForm onAdd={handleAdd} />
+          <ProdusForm onAdd={handleAdd} categorii={categorii} />
         </section>
 
         <section className="panel">
@@ -102,19 +147,81 @@ export default function StocuriPage() {
               <h2>📋 Inventar complet</h2>
               <p className="panel-desc">
                 {filtruLocatie
-                  ? `Filtrat după ${DEPOZITE.find((d) => d.id === filtruLocatie)?.nume || filtruLocatie}`
+                  ? `Filtrat după ${depozitActiv?.nume || filtruLocatie} (${produseFiltrate.length} produse)`
                   : `${totalProduse} produse în cele ${DEPOZITE.length} depozite (${inStocProduse} în stoc)`}
               </p>
             </div>
-            {filtruLocatie && (
-              <button
-                type="button"
-                className="btn-reset"
-                onClick={() => setSearchParams({})}
-              >
-                ✕ Arată toate
-              </button>
-            )}
+
+            <div className={styles.headerActions}>
+              {filtruLocatie && (
+                <button
+                  type="button"
+                  className="btn-reset"
+                  onClick={() => handleSelectDepozit(null)}
+                >
+                  ✕ Arată toate
+                </button>
+              )}
+
+              <div className={styles.filterWrapper} ref={dropdownRef}>
+                <button
+                  type="button"
+                  className={`${styles.filterBtn} ${
+                    filtruLocatie ? styles.filterBtnActive : ""
+                  }`}
+                  onClick={() => setDropdownOpen((prev) => !prev)}
+                  aria-expanded={dropdownOpen}
+                  aria-haspopup="listbox"
+                >
+                  <span>⚙️ {depozitActiv ? depozitActiv.nume : "Filtrează"}</span>
+                  <span
+                    className={`${styles.chevron} ${
+                      dropdownOpen ? styles.chevronOpen : ""
+                    }`}
+                  >
+                    ▾
+                  </span>
+                </button>
+
+                {dropdownOpen && (
+                  <div className={styles.dropdownMenu} role="listbox">
+                    <button
+                      type="button"
+                      className={`${styles.dropdownItem} ${
+                        !filtruLocatie ? styles.dropdownItemActive : ""
+                      }`}
+                      onClick={() => handleSelectDepozit(null)}
+                    >
+                      <span>Toate depozitele</span>
+                      <span className={styles.itemCount}>{totalProduse}</span>
+                    </button>
+
+                    <div className={styles.dropdownDivider} />
+
+                    {DEPOZITE.map((dep) => {
+                      const count = stocuri.filter(
+                        (p) => p.locatia === dep.id
+                      ).length;
+                      const isActive = filtruLocatie === dep.id;
+
+                      return (
+                        <button
+                          key={dep.id}
+                          type="button"
+                          className={`${styles.dropdownItem} ${
+                            isActive ? styles.dropdownItemActive : ""
+                          }`}
+                          onClick={() => handleSelectDepozit(dep.id)}
+                        >
+                          <span>📍 {dep.nume}</span>
+                          <span className={styles.itemCount}>{count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           {loading && (
@@ -125,7 +232,8 @@ export default function StocuriPage() {
 
           {error && (
             <p className="error" data-testid="error">
-              Nu am putut încărca datele: {error}. Rulează <code>npm run api</code>?
+              Nu am putut încărca datele: {error}. Rulează serverul din{" "}
+              <code>backend/</code>?
             </p>
           )}
 

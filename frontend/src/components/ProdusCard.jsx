@@ -31,7 +31,11 @@ export default function ProdusCard({ produs, onToggle, onDelete }) {
             <span className={`badge ${depozitItem?.badgeClass || ""}`}>
               📍 {depozitItem?.oras || produs.locatia}
             </span>
-            <span className="badge badge-category">{produs.categorie}</span>
+            {produs.categorie_nume && (
+              <span className="badge badge-category">
+                {produs.categorie_nume}
+              </span>
+            )}
             <span className="badge-qty">{produs.cantitate} buc.</span>
           </div>
         </div>

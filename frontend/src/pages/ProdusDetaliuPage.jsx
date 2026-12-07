@@ -71,7 +71,11 @@ export default function ProdusDetaliuPage() {
 
         <dt>Categorie</dt>
         <dd>
-          <span className="badge badge-category">{produs.categorie}</span>
+          {produs.categorie_nume ? (
+            <span className="badge badge-category">{produs.categorie_nume}</span>
+          ) : (
+            "Fără categorie"
+          )}
         </dd>
 
         <dt>Cantitate</dt>

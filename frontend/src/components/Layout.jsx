@@ -18,7 +18,7 @@ export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
-  const esteHarta = location.pathname === "/harta";
+  const esteHarta = location.pathname === "/";
 
   useEffect(() => {
     document.documentElement.dataset.theme = tema;
@@ -43,10 +43,10 @@ export default function Layout() {
 
           <nav className={styles.nav} data-testid="nav">
             <NavLink to="/" end className={navClass}>
-              📋 Inventar
-            </NavLink>
-            <NavLink to="/harta" className={navClass}>
               🗺️ Hartă
+            </NavLink>
+            <NavLink to="/inventar" className={navClass}>
+              📋 Inventar
             </NavLink>
             <NavLink to="/despre" className={navClass}>
               ℹ️ Despre

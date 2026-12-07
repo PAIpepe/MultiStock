@@ -1,5 +1,4 @@
 export const LOCATII = ["bucuresti", "cluj", "timisoara", "pitesti", "iasi"];
-export const CATEGORII = ["Electronice", "Birotică", "Echipamente"];
 const TITLU_MAX = 100;
 
 export function valideazaStoc(body, { partial = false } = {}) {
@@ -25,19 +24,10 @@ export function valideazaStoc(body, { partial = false } = {}) {
     }
   }
 
-  if (!partial || body.categorie !== undefined) {
-    const cat = body.categorie ?? CATEGORII[0];
-    if (!CATEGORII.includes(cat)) {
-      erori.push(`categorie trebuie să fie una din: ${CATEGORII.join(", ")}`);
-    } else {
-      date.categorie = cat;
-    }
-  }
-
   if (!partial || body.cantitate !== undefined) {
-    const cant = body.cantitate === undefined ? 1 : Number(body.cantitate);
-    if (!Number.isInteger(cant) || cant < 1) {
-      erori.push("cantitate trebuie să fie un număr întreg >= 1");
+    const cant = body.cantitate ?? 0;
+    if (!Number.isInteger(cant) || cant < 0) {
+      erori.push("cantitate trebuie să fie un număr întreg >= 0");
     } else {
       date.cantitate = cant;
     }
@@ -51,6 +41,15 @@ export function valideazaStoc(body, { partial = false } = {}) {
     }
   } else if (!partial) {
     date.in_stoc = true;
+  }
+
+  if (!partial || body.categorie_id !== undefined) {
+    const c = body.categorie_id ?? null;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      erori.push("categorie_id trebuie să fie un id valid sau null");
+    } else {
+      date.categorie_id = c;
+    }
   }
 
   return { erori, date };
