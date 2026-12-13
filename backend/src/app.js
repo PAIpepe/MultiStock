@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import stocuriRouter from "./routes/stocuri.js";
 import categoriiRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -12,7 +14,10 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/stocuri", stocuriRouter);
+app.use("/auth", authRouter);
+
+// Tot ce e sub /stocuri cere un token valid
+app.use("/stocuri", requireAuth, stocuriRouter);
 app.use("/categorii", categoriiRouter);
 
 app.use((req, res) => {
@@ -25,9 +30,7 @@ app.use((err, req, res, next) => {
   }
   console.error(err);
   const status = err.status || 500;
-  res
-    .status(status)
-    .json({ error: status === 500 ? "Eroare internă" : err.message });
+  res.status(status).json({ error: status === 500 ? "Eroare internă" : err.message });
 });
 
 export default app;
