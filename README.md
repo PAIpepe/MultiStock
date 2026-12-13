@@ -40,6 +40,8 @@ Deschideți `index.html` într-un browser. Nu necesită etapă de build sau serv
 - [x] Etapa 7: formular, validare și operații CRUD pe API
 - [x] Etapa 8: navigare cu React Router, pagină de detaliu și CSS Modules
 - [x] Etapa 9: backend propriu cu Node.js și Express
+- [x] Etapa 10: MariaDB cu Docker și CRUD complet
+- [x] Etapa 11: Autentificare cu JWT
 
 ## Tabel de verificare
 
@@ -268,3 +270,24 @@ cd frontend && npm install && npm run dev
 | S10-R5 | Interfața React folosește categoriile din API și persistă operațiile CRUD după refresh / restart | [api.js#L22-L24](https://github.com/PAIpepe/MultiStock/blob/8cf134e416b204462317da9903a7d03a4acef7c8/frontend/src/api.js#L22-L24), [ProdusForm.jsx#L82-L96](https://github.com/PAIpepe/MultiStock/blob/8cf134e416b204462317da9903a7d03a4acef7c8/frontend/src/components/ProdusForm.jsx#L82-L96), [StocuriPage.jsx#L27-L36](https://github.com/PAIpepe/MultiStock/blob/8cf134e416b204462317da9903a7d03a4acef7c8/frontend/src/pages/StocuriPage.jsx#L27-L36), [HartaPage.jsx#L139-L144](https://github.com/PAIpepe/MultiStock/blob/8cf134e416b204462317da9903a7d03a4acef7c8/frontend/src/pages/HartaPage.jsx#L139-L144) | Adaugă/modifică/șterge produse în browser, repornește backend-ul și dă `F5`. |
 | S10-R6 | Secțiunea Etapa 10 în README și jurnalul AI completat | [README.md](https://github.com/PAIpepe/MultiStock/blob/8cf134e416b204462317da9903a7d03a4acef7c8/README.md), [ai-log/etapa-10.md](https://github.com/PAIpepe/MultiStock/blob/8cf134e416b204462317da9903a7d03a4acef7c8/ai-log/etapa-10.md) | Citește fișierele. |
 | S10-R7 | Commit-ul Etapei 10 este publicat pe GitHub | [Vezi commit](https://github.com/PAIpepe/MultiStock/commit/8cf134e416b204462317da9903a7d03a4acef7c8) | Verifică istoricul de commit-uri. | 
+
+## Etapa 11: Autentificare (JWT)
+
+Înregistrare și autentificare cu parole salvate ca hash `bcrypt` și autorizare prin token-uri JWT (`Authorization: Bearer <token>`). Rutele API-ului `/stocuri` sunt protejate prin middleware-ul `requireAuth`, iar fiecare produs aparține utilizatorului care l-a creat (`user_id` provine exclusiv din `req.user.id`, niciodată din corpul cererii).
+
+Conturi demo (parolă `parola123`):
+- `ana@multistock.local`
+- `bogdan@multistock.local`
+
+### Etapa 11: Tabel de verificare
+| ID | Cerință | Unde (permalink) | Cum se verifică |
+|---|---|---|---|
+| S11-R1 | Înregistrarea creează cont, iar parola este salvată doar ca hash bcrypt | [routes/auth.js#L26-L53](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/backend/src/routes/auth.js#L26-L53) | `POST /auth/register`, apoi `SELECT id, email, parola_hash FROM users;` (`$2b$10$...`). |
+| S11-R2 | Autentificarea cu date greșite întoarce `401` cu același mesaj pentru email și parolă | [routes/auth.js#L56-L76](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/backend/src/routes/auth.js#L56-L76) | `POST /auth/login` cu parolă greșită și cu email inexistent (`401`, mesaj identic). |
+| S11-R3 | Ruta protejată întoarce `401` fără token sau cu token invalid | [app.js#L17-L20](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/backend/src/app.js#L17-L20), [middleware/auth.js#L4-L21](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/backend/src/middleware/auth.js#L4-L21) | Apelează `GET /stocuri` fără antetul `Authorization` (`401`). |
+| S11-R4 | Doi utilizatori văd liste complet separate | [routes/stocuri.js#L48-L54](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/backend/src/routes/stocuri.js#L48-L54) | Autentificare ca Ana (4 produse), apoi ieșire și autentificare ca Bogdan (3 produse). |
+| S11-R5 | Produsul altui utilizator întoarce `404` la citire, modificare și ștergere | [routes/stocuri.js#L33-L45](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/backend/src/routes/stocuri.js#L33-L45) | Cu token-ul lui Bogdan, accesează `/stocuri/1` (`GET`, `PATCH`, `DELETE` -> `404`). |
+| S11-R6 | `user_id` provine exclusiv din `req.user.id` (token) | [routes/stocuri.js#L7-L8](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/backend/src/routes/stocuri.js#L7-L8) | Caută în `routes/stocuri.js` după `DEMO_USER_ID` sau `req.body.user_id` (0 apariții). |
+| S11-R7 | Reîncărcarea paginii păstrează sesiunea, iar butonul Ieșire o închide | [AuthContext.jsx#L10-L23](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/frontend/src/auth/AuthContext.jsx#L10-L23) | Autentificare în `/login`, refresh (`F5`), apoi click pe `Ieșire`. |
+| S11-R8 | Secțiunea Etapa 11 în README și jurnalul AI completat | [README.md](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/README.md), [ai-log/etapa-11.md](https://github.com/PAIpepe/MultiStock/blob/f345acef51bd4406b9618cc7c6e78d87480ce7d7/ai-log/etapa-11.md) | Citește fișierele. |
+| S11-R9 | Commit-ul Etapei 11 este publicat pe GitHub | [Vezi commit](https://github.com/PAIpepe/MultiStock/commit/f345acef51bd4406b9618cc7c6e78d87480ce7d7) | Verifică istoricul de commit-uri. |

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
 function temaInitiala() {
@@ -17,7 +18,9 @@ function navClass({ isActive }) {
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const esteHarta = location.pathname === "/";
 
   useEffect(() => {
@@ -35,6 +38,11 @@ export default function Layout() {
     setTema((prev) => (prev === "dark" ? "light" : "dark"));
   }
 
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
+
   return (
     <div className={styles.root}>
       <header className={`${styles.header} ${isScrolled ? styles.scrolled : ""}`}>
@@ -42,15 +50,43 @@ export default function Layout() {
           <span className={styles.logo}>📦 MultiStock</span>
 
           <nav className={styles.nav} data-testid="nav">
-            <NavLink to="/" end className={navClass}>
-              🗺️ Hartă
-            </NavLink>
-            <NavLink to="/inventar" className={navClass}>
-              📋 Inventar
-            </NavLink>
+            {user && (
+              <>
+                <NavLink to="/" end className={navClass}>
+                  🗺️ Hartă
+                </NavLink>
+                <NavLink to="/inventar" className={navClass}>
+                  📋 Inventar
+                </NavLink>
+              </>
+            )}
+
             <NavLink to="/despre" className={navClass}>
               ℹ️ Despre
             </NavLink>
+
+            {user ? (
+              <>
+                <span className={styles.user}>👤 {user.nume}</span>
+                <button
+                  type="button"
+                  className={styles.logout}
+                  onClick={handleLogout}
+                  data-testid="logout"
+                >
+                  Ieșire
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={navClass}>
+                  Autentificare
+                </NavLink>
+                <NavLink to="/register" className={navClass}>
+                  Cont nou
+                </NavLink>
+              </>
+            )}
           </nav>
 
           <button

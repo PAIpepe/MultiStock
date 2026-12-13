@@ -1,7 +1,13 @@
 import ProdusCard from "./ProdusCard.jsx";
 import styles from "./ProdusList.module.css";
 
-export default function ProdusList({ produse, onToggle, onDelete }) {
+export default function ProdusList({
+  produse,
+  onToggle,
+  onEdit,
+  onTransfer,
+  onDelete,
+}) {
   if (produse.length === 0) {
     return (
       <p className="empty" data-testid="empty">
@@ -17,6 +23,8 @@ export default function ProdusList({ produse, onToggle, onDelete }) {
           key={produs.id}
           produs={produs}
           onToggle={onToggle}
+          onEdit={onEdit}
+          onTransfer={onTransfer}
           onDelete={onDelete}
         />
       ))}

@@ -69,11 +69,11 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-.btnDelete {
+.btnAction {
   background: var(--bg);
   border: 1px solid var(--border);
   color: var(--text-muted);
@@ -84,8 +84,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   transition: all 0.2s;
+}
+
+.btnAction:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btnTransfer:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+  border-color: #10b981;
+}
+
+.btnEdit:hover {
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .btnDelete:hover {

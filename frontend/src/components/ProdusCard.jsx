@@ -2,7 +2,13 @@ import { Link } from "react-router-dom";
 import { DEPOZITE } from "../depozite.js";
 import styles from "./ProdusCard.module.css";
 
-export default function ProdusCard({ produs, onToggle, onDelete }) {
+export default function ProdusCard({
+  produs,
+  onToggle,
+  onEdit,
+  onTransfer,
+  onDelete,
+}) {
   const depozitItem = DEPOZITE.find((d) => d.id === produs.locatia);
 
   return (
@@ -44,7 +50,28 @@ export default function ProdusCard({ produs, onToggle, onDelete }) {
       <div className={styles.actions}>
         <button
           type="button"
-          className={styles.btnDelete}
+          className={`${styles.btnAction} ${styles.btnTransfer}`}
+          onClick={() => onTransfer(produs)}
+          disabled={produs.cantitate < 1}
+          title="Transferă cantitate în alt depozit"
+          aria-label={`Transferă ${produs.titlu}`}
+          data-testid="item-transfer"
+        >
+          ⇄
+        </button>
+        <button
+          type="button"
+          className={`${styles.btnAction} ${styles.btnEdit}`}
+          onClick={() => onEdit(produs)}
+          title="Editează produs"
+          aria-label={`Editează ${produs.titlu}`}
+          data-testid="item-edit"
+        >
+          ✎
+        </button>
+        <button
+          type="button"
+          className={`${styles.btnAction} ${styles.btnDelete}`}
           onClick={() => onDelete(produs.id)}
           title="Șterge produs"
           aria-label={`Șterge ${produs.titlu}`}

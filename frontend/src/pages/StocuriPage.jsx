@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import ProdusList from "../components/ProdusList.jsx";
 import ProdusForm from "../components/ProdusForm.jsx";
+import ProdusEditModal from "../components/ProdusEditModal.jsx";
+import ProdusTransferModal from "../components/ProdusTransferModal.jsx";
 import {
   createStoc,
   deleteStoc,
   fetchCategorii,
   fetchStocuri,
+  transferStoc,
   updateStoc,
 } from "../api.js";
 import { DEPOZITE } from "../depozite.js";
@@ -18,6 +21,8 @@ export default function StocuriPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [editingProdus, setEditingProdus] = useState(null);
+  const [transferringProdus, setTransferringProdus] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const dropdownRef = useRef(null);
 
@@ -81,6 +86,30 @@ export default function StocuriPage() {
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  async function handleEditSave(id, changes) {
+    const actualizat = await updateStoc(id, changes);
+    setStocuri((prev) => prev.map((p) => (p.id === id ? actualizat : p)));
+  }
+
+  async function handleTransferSubmit(id, payload) {
+    const result = await transferStoc(id, payload);
+    setStocuri((prev) => {
+      let next = result.sursa
+        ? prev.map((p) => (p.id === result.sursaId ? result.sursa : p))
+        : prev.filter((p) => p.id !== result.sursaId);
+
+      const existsInDest = next.some((p) => p.id === result.destinatie.id);
+      if (existsInDest) {
+        next = next.map((p) =>
+          p.id === result.destinatie.id ? result.destinatie : p
+        );
+      } else {
+        next = [result.destinatie, ...next];
+      }
+      return next;
+    });
   }
 
   async function handleDelete(id) {
@@ -241,11 +270,30 @@ export default function StocuriPage() {
             <ProdusList
               produse={produseFiltrate}
               onToggle={handleToggle}
+              onEdit={setEditingProdus}
+              onTransfer={setTransferringProdus}
               onDelete={handleDelete}
             />
           )}
         </section>
       </div>
+
+      {editingProdus && (
+        <ProdusEditModal
+          produs={editingProdus}
+          categorii={categorii}
+          onSave={handleEditSave}
+          onClose={() => setEditingProdus(null)}
+        />
+      )}
+
+      {transferringProdus && (
+        <ProdusTransferModal
+          produs={transferringProdus}
+          onTransfer={handleTransferSubmit}
+          onClose={() => setTransferringProdus(null)}
+        />
+      )}
     </div>
   );
 }
