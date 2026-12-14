@@ -1,7 +1,7 @@
 # Jurnal AI — Etapa 12: Containerizare (Docker Compose)
 
 ## Conversații
-https://share.gemini.google/NEiljKnx2iLT
+https://share.gemini.google/EvV2vC6QJFtG
 
 ## Ce am cerut și ce am generat
 - Adăugarea funcției `asteaptaDb()` în `backend/src/server.js` pentru reîncercarea conexiunii la MariaDB la pornirea containerelor.

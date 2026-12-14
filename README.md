@@ -300,3 +300,17 @@ Conturi demo (parolă `parola123`):
 ```bash
 cp .env.example .env
 docker compose up --build
+```
+
+### Etapa 12: Tabel de verificare
+
+| ID | Cerință | Unde (permalink) | Cum se verifică |
+|---|---|---|---|
+| S12-R1 | Pe o clonă curată, `docker compose up --build` pornește toate cele trei servicii | [docker-compose.yml](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/docker-compose.yml), [backend/Dockerfile](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/backend/Dockerfile), [frontend/Dockerfile](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/frontend/Dockerfile) | Clonează repo-ul, rulează `cp .env.example .env` și `docker compose up --build`. |
+| S12-R2 | Aplicația se deschide pe portul `8080`, iar autentificarea funcționează | [docker-compose.yml#L26-L56](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/docker-compose.yml#L26-L56) (`CORS_ORIGIN`, `VITE_API_URL`) | Deschide `http://localhost:8080` și autentifică-te cu `ana@multistock.local`. |
+| S12-R3 | Reîncărcarea unei pagini de detaliu nu dă `404` | [frontend/nginx.conf#L7-L10](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/frontend/nginx.conf#L7-L10) (`try_files`) | Deschide `/stocuri/1` pe `localhost:8080` și apasă `F5`. |
+| S12-R4 | Datele rămân după `docker compose down` urmat de `up` | [docker-compose.yml#L15-L17](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/docker-compose.yml#L15-L17) (`db_data`) | Adaugă un produs, rulează `docker compose down`, apoi `docker compose up -d` și verifică lista. |
+| S12-R5 | În repository există `.env.example`, dar nu și `.env` | [.env.example](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/.env.example), [.gitignore](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/.gitignore) | Verifică lista de fișiere din rădăcina repository-ului pe GitHub. |
+| S12-R6 | `package-lock.json` este pe GitHub pentru ambele proiecte | [backend/package-lock.json](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/backend/package-lock.json), [frontend/package-lock.json](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/frontend/package-lock.json) | Verifică existența fișierelor în `backend/` și `frontend/`. |
+| S12-R7 | Secțiunea Etapa 12 în `README.md` și jurnalul AI completat | [README.md](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/README.md), [ai-log/etapa-12.md](https://github.com/PAIpepe/MultiStock/blob/ab52f1884547e1ac12807ca1c002ac32edb8265e/ai-log/etapa-12.md) | Citește conținutul celor două fișiere. |
+| S12-R8 | Commit-ul Etapei 12 este publicat pe GitHub | [Vezi commit](https://github.com/PAIpepe/MultiStock/commit/ab52f1884547e1ac12807ca1c002ac32edb8265e) | Verifică istoricul de commit-uri. |
