@@ -1,5 +1,8 @@
 # Jurnal AI — Etapa 11: Autentificare (JWT)
 
+## Conversații
+https://share.gemini.google/NEiljKnx2iLT
+
 ## Ce am cerut și ce am generat
 - Implementarea autentificării pe bază de token JWT și parole hash-uite cu `bcryptjs` (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`).
 - Protejarea rutelor `/stocuri` din backend cu middleware-ul `requireAuth` și aplicarea regulii de proprietate (`user_id` preluat exclusiv din `req.user.id`, inclusiv la editare și transfer între depozite).

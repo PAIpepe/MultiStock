@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import hartaLight from "../../../images/harta.svg";
-import hartaDark from "../../../images/harta-dark.svg";
+import hartaLight from "../images/harta.svg";
+import hartaDark from "../images/harta-dark.svg";
 import { deleteStoc, fetchStocuri, updateStoc } from "../api.js";
 import { DEPOZITE } from "../depozite.js";
 import styles from "./HartaPage.module.css";

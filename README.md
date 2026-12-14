@@ -42,6 +42,7 @@ Deschideți `index.html` într-un browser. Nu necesită etapă de build sau serv
 - [x] Etapa 9: backend propriu cu Node.js și Express
 - [x] Etapa 10: MariaDB cu Docker și CRUD complet
 - [x] Etapa 11: Autentificare cu JWT
+- [x] Stage 12: Docker Compose
 
 ## Tabel de verificare
 
@@ -291,3 +292,11 @@ Conturi demo (parolă `parola123`):
 | S11-R7 | Reîncărcarea paginii păstrează sesiunea, iar butonul Ieșire o închide | [AuthContext.jsx#L10-L23](https://github.com/PAIpepe/MultiStock/blob/7af9d8f25a29e39b05fa99f9adeedeaf1773603d/frontend/src/auth/AuthContext.jsx#L10-L23) | Autentificare în `/login`, refresh (`F5`), apoi click pe `Ieșire`. |
 | S11-R8 | Secțiunea Etapa 11 în README și jurnalul AI completat | [README.md](https://github.com/PAIpepe/MultiStock/blob/7af9d8f25a29e39b05fa99f9adeedeaf1773603d/README.md), [ai-log/etapa-11.md](https://github.com/PAIpepe/MultiStock/blob/7af9d8f25a29e39b05fa99f9adeedeaf1773603d/ai-log/etapa-11.md) | Citește fișierele. |
 | S11-R9 | Commit-ul Etapei 11 este publicat pe GitHub | [Vezi commit](https://github.com/PAIpepe/MultiStock/commit/7af9d8f25a29e39b05fa99f9adeedeaf1773603d) | Verifică istoricul de commit-uri. |
+
+## Stage 12: Docker Compose
+
+Întreaga aplicație pornește dintr-o singură comandă: Nginx servește build-ul React, Node rulează API-ul Express, iar MariaDB păstrează datele într-un volum persistent.
+
+```bash
+cp .env.example .env
+docker compose up --build
